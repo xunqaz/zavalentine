@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be My Valentine?</title>
+  <style>
+    :root {
+      --bg: #fff0f6;
+      --card: #ffffff;
+      --text: #8a1c55;
+      --yes: #ff3b7f;
+      --yes-hover: #ff1f6b;
+      --no: #d7d7d7;
+      --shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #ffe2ef, var(--bg));
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .card {
+      width: min(92vw, 560px);
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+      z-index: 2;
+      transition: opacity 0.4s ease;
+    }
+
+    .card.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .media {
+      width: min(240px, 65vw);
+      height: min(240px, 65vw);
+      margin: 0 auto 16px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: #ffd6e8;
+      display: block;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.4rem, 2.6vw, 2rem);
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 0 0 20px;
+      font-size: clamp(1rem, 2vw, 1.15rem);
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 3;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    #yesBtn {
+      background: var(--yes);
+      color: white;
+      transform-origin: center;
+    }
+
+    #yesBtn:hover {
+      background: var(--yes-hover);
+    }
+
+    #noBtn {
+      background: var(--no);
+      color: #2f2f2f;
+      transition: left 0.18s ease, top 0.18s ease, transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    #yesBtn.fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      font-size: clamp(1.6rem, 6vw, 3.2rem);
+      z-index: 10;
+      transform: none !important;
+    }
+
+    .result {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: linear-gradient(160deg, #ffb9d7, #ffe5f1);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      z-index: 20;
+    }
+
+    .result.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .result-inner {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: min(92vw, 580px);
+    }
+
+    .result h2 {
+      margin-top: 0;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      color: #a1004f;
+    }
+
+    .result img {
+      width: min(280px, 70vw);
+      height: min(280px, 70vw);
+      object-fit: cover;
+      border-radius: 12px;
+      background: #ffd6e8;
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: #8f5b74;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card">
+    
+    <img
+      id="topImage"
+      class="media"
+      src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif"
+      alt="Cute image"
+    />
+
+    <h1 id="questionText">Will you be my Valentine? 💖</h1>
+    <p id="subText">you WILL press yes right?</p>
+
+    <div class="buttons">
+      <button id="yesBtn" type="button">Yes 💘</button>
+      <button id="noBtn" type="button">No 😢</button>
+    </div>
+
+    <p class="hint"></p>
+  </main>
+
+  <section class="result" id="resultScreen">
+    <div class="result-inner">
+      <h2 id="resultText">YAY UR MY VALENTINE BABY 💞</h2>
+      <img
+        id="resultImage"
+        src="https://media.tenor.com/TH3--Xt3MgUAAAAM/ai-chinese-cat-dancing.gif"
+        alt="Celebration image"
+      />
+    </div>
+  </section>
+
+  <script>
+    const questionText = document.getElementById("questionText");
+    const subText = document.getElementById("subText");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const resultScreen = document.getElementById("resultScreen");
+    const card = document.getElementById("card");
+
+    const noMessages = [
+      "Why'd you press no?? 💔",
+      "U CLICKED NO AGAIN? 😡",
+      "wow u genuinely hate me 😢",
+      "fully broke my heart 😭",
+      "im gonna force you to press yes. 💘",
+      "it's ALMOST gone.",
+      "PRESS YES NOW 😈"
+    ];
+
+    let noCount = 0;
+    let yesScale = 1;
+
+    function moveNoButton() {
+      const margin = 12;
+      const btnRect = noBtn.getBoundingClientRect();
+      const maxX = Math.max(margin, window.innerWidth - btnRect.width - margin);
+      const maxY = Math.max(margin, window.innerHeight - btnRect.height - margin);
+      const nextX = Math.random() * (maxX - margin) + margin;
+      const nextY = Math.random() * (maxY - margin) + margin;
+
+      noBtn.style.position = "fixed";
+      noBtn.style.left = `${nextX}px`;
+      noBtn.style.top = `${nextY}px`;
+      noBtn.style.zIndex = "11";
+    }
+
+    noBtn.addEventListener("click", () => {
+      const msgIndex = Math.min(noCount, noMessages.length - 1);
+      questionText.textContent = noMessages[msgIndex];
+      subText.textContent = "Please mommy";
+
+      noCount += 1;
+      yesScale += 0.25;
+      yesBtn.style.transform = `scale(${yesScale})`;
+      moveNoButton();
+
+      if (noCount >= 7) {
+        yesBtn.classList.add("fullscreen");
+        noBtn.style.opacity = "0";
+        noBtn.style.pointerEvents = "none";
+        questionText.textContent = "There is only one right answer now.";
+        subText.textContent = "Press YES 💖";
+      }
+    });
+
+    yesBtn.addEventListener("click", () => {
+      card.classList.add("hidden");
+      resultScreen.classList.add("show");
+    });
+  </script>
+</body>
+</html>
